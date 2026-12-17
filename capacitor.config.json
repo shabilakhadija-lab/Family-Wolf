@@ -1,0 +1,7 @@
+{
+  "appId": "com.keluarga.serigala",
+  "appName": "Keluarga Serigala",
+  "webDir": "www",
+  "backgroundColor": "#3a2a5a",
+  "android": { "allowMixedContent": true }
+}
