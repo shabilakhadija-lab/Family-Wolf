@@ -13,7 +13,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;filter:satura
 button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-</head>
+<script>window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(!b)return;b.style.display="block";b.textContent=(e.message||"error")+" @"+(e.lineno||"")}),window.GAME_VER="v1.2"</script></head>
 <body>
 <canvas id="c"></canvas>
 <style>
@@ -103,6 +103,7 @@ button{font-family:inherit}
   <button class="sb" id="bSet" type="button" style="background:#9a9ab0">⚙️<small>Atur</small></button>
 </div>
 <div id="hotbar"></div>
+<div id="errBox" style="display:none;position:fixed;left:4px;bottom:4px;max-width:70vw;background:rgba(0,0,0,.75);color:#ffb4b4;font:10px monospace;padding:4px 6px;border-radius:6px;z-index:99;pointer-events:none"></div>
 <div id="glare"></div>
 <div id="fade"><span id="fadeTxt"></span></div><div id="hurt"></div><div id="warn"></div>
 
@@ -1830,9 +1831,9 @@ function doBreak(dt){
     if(brk.t>=nd){var rk=a.obj,g=2+Math.floor(Math.random()*2);st.stone+=g;floatText(rk.x,rk.y+1.3,rk.z,'+'+g+' 🪨');rk.alive=false;rk.regrow=240;writeRock(rocks.indexOf(rk));useTool('pick',1);sfx('fall');brk.t=0;prog.style.display='none'}
     return;
   }
-  if(a.kind==='piece'&&buildSel){
-    brk.t+=dt;prog.style.display='block';pi.style.width=Math.min(100,brk.t/.5*100)+'%';
-    if(brk.t>=.5){var pc=a.obj;if(!creative){st.wood+=Math.floor(PD[pc.type].cost*.8);st.stone+=Math.floor((PD[pc.type].scost||0)*.8)}removePiece(pc);sfx('pop');brk.t=0;prog.style.display='none';saveDirty=true}
+  if(a.kind==='piece'){
+    var pn=buildSel||tl==='hammer'?.5:(tl==='axe'?.6:.9);brk.t+=dt;brk.snd-=dt;if(brk.snd<=0){sfx('hit');brk.snd=.35}prog.style.display='block';pi.style.width=Math.min(100,brk.t/pn*100)+'%';
+    if(brk.t>=pn){var pc=a.obj;if(!creative){st.wood+=Math.floor(PD[pc.type].cost*.8);st.stone+=Math.floor((PD[pc.type].scost||0)*.8)}removePiece(pc);sfx('pop');brk.t=0;prog.style.display='none';saveDirty=true}
     return;
   }
   prog.style.display='none';
