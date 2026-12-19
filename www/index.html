@@ -9,7 +9,7 @@
 :root{--pink:#ff8fb1;--ink:#4a3a5c;--cream:#fff8ec}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd0f5;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
-canvas{position:fixed;inset:0;display:block;width:100%;height:100%;filter:saturate(1.12) contrast(1.04) brightness(1.04)}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;filter:saturate(1.0) contrast(1.04) brightness(1.02)}
 button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -337,7 +337,7 @@ function buildFace(kind){
   var B=new Builder(),hy=.2,isK=kind==='kid',sx;
   function surf(x,y){var q=1-(x/.41)*(x/.41)-((y-hy)/.38)*((y-hy)/.38);return .39*Math.sqrt(Math.max(.04,q))}
   function disc(col,x,y,w,h,layer,rz){var z=surf(x,y)+.004+layer*.004,th=Math.atan2(x/.1681,z/.1521);B.add(SPH,col,[x,y,z],[w,h,.006],[0,th,rz||0])}
-  var E=isK?1.25:1.12, spc=isK?.165:.158, eyY=isK?hy-.075:hy-.045;
+  var E=isK?1.08:.95, spc=isK?.165:.158, eyY=isK?hy-.075:hy-.045;
   for(sx=-1;sx<=1;sx+=2){
     var ex=sx*spc,ey=eyY;
     disc('#3a2a5a',ex,ey,.124*E,.152*E,1);
@@ -496,7 +496,7 @@ function rpart(geo){var m=new THREE.Mesh(geo,mat);m.castShadow=qKey!=='rendah';v
 function makeRig(kind,o,a){
   var G=rigGeos(kind,o,a),r={g:new THREE.Group(),b:new THREE.Group(),kind:kind,sp:0,ph:Math.random()*6,hop:0,blink:2+Math.random()*3,lookY:0,hy:0};
   r.body=rpart(G.body);r.head=rpart(G.head);r.face=new THREE.Mesh(G.face,faceMat);r.head.add(r.face);r.legL=rpart(G.legL);r.legR=rpart(G.legR);r.armL=rpart(G.armL);r.armR=rpart(G.armR);r.tail=rpart(G.tail);
-  r.head.position.set(0,.8,0);r.head.scale.setScalar(kind==='kid'?1.5:1.08);
+  r.head.position.set(0,.8,0);r.head.scale.setScalar(kind==='kid'?1.12:.8);
   r.legL.position.set(-.1,.3,0);r.legR.position.set(.1,.3,0);
   r.armL.position.set(-.25,.72,0);r.armR.position.set(.25,.72,0);if(kind==='kid'){r.legL.scale.set(1.12,.9,1.12);r.legR.scale.set(1.12,.9,1.12)}
   r.armL.rotation.z=.1;r.armR.rotation.z=-.1;
@@ -623,8 +623,8 @@ function hAt(x,z){
 }
 function slopeAt(x,z){var e=.8;return Math.hypot(hAt(x+e,z)-hAt(x-e,z),hAt(x,z+e)-hAt(x,z-e))/(2*e)}
 var SEAS=[
-  {n:'Semi',e:'🌸',grass:'#6fc14e',grass2:'#8fd565',tree:'#5cc84e',tree2:'#ffb0cc',snow:0},
-  {n:'Panas',e:'☀️',grass:'#58b345',grass2:'#74c955',tree:'#38a83c',tree2:'#52c24a',snow:0},
+  {n:'Semi',e:'🌸',grass:'#5fa845',grass2:'#7bbd58',tree:'#5cc84e',tree2:'#ffb0cc',snow:0},
+  {n:'Panas',e:'☀️',grass:'#4f9a3e',grass2:'#68b04c',tree:'#38a83c',tree2:'#52c24a',snow:0},
   {n:'Gugur',e:'🍂',grass:'#d6b040',grass2:'#c48a2c',tree:'#ee8226',tree2:'#d9402a',snow:0},
   {n:'Dingin',e:'❄️',grass:'#e8f0f7',grass2:'#d5e3ee',tree:'#e1ebf2',tree2:'#cfdde8',snow:1}
 ];
@@ -1680,7 +1680,7 @@ function nameSprite(name){
 }
 function setName(e,name){
   e.name=name;if(e.tag){e.mesh.remove(e.tag);if(e.tag.material.map&&e.tag.material.map.dispose)e.tag.material.map.dispose()}
-  e.tag=nameSprite(name);e.tag.position.y=e.kind==='luna'?2.35:2.25;e.mesh.add(e.tag);
+  e.tag=nameSprite(name);e.tag.position.y=e.kind==='luna'?2.0:1.95;e.mesh.add(e.tag);
 }
 function bunnyGeometry(){
   if(bunnyGeo)return bunnyGeo;
@@ -1696,8 +1696,8 @@ function newEntity(x,z,kind){var g=groundAt(x,z,99);return{kind:kind,x:x,z:z,gy:
 function makeKid(name,x,z,lk){
   var p=newEntity(x,z,'kid');
   p.name=name;p.look={o:lk.o,a:lk.a};p.hunger=85+Math.random()*15;p.job='none';p.state='seek';p.target=null;p.cargo=null;p.timer=0;p.working=false;p.dx=BASKET.x;p.dz=BASKET.z;p.seekT=0;p.sz=.92+Math.random()*.16;p.ico=null;p.fast=false;p.born=0;p.giggleT=2+Math.random()*8;p.sleep=false;p.starveSnd=0;
-  p.rig=makeRig('kid',p.look.o,p.look.a);p.mesh=p.rig.g;p.mesh.rotation.order='YXZ';p.mesh.scale.setScalar(.58*p.sz);scene.add(p.mesh);
-  p.spr=new THREE.Sprite(emojiSprite('🍖'));p.spr.scale.set(1.9,1.9,1);p.spr.position.y=3.5;p.spr.visible=false;p.mesh.add(p.spr);
+  p.rig=makeRig('kid',p.look.o,p.look.a);p.mesh=p.rig.g;p.mesh.rotation.order='YXZ';p.mesh.scale.setScalar(.76*p.sz);scene.add(p.mesh);
+  p.spr=new THREE.Sprite(emojiSprite('🍖'));p.spr.scale.set(1.9,1.9,1);p.spr.position.y=2.6;p.spr.visible=false;p.mesh.add(p.spr);
   setName(p,name);setOutline(p.rig,QL[qKey].ol);
   return p;
 }
@@ -1742,8 +1742,8 @@ function newGame(keepWorld){
   starterHouse();
   lunaE=newEntity(VCX-1.5,VCZ+5,'luna');lunaE.name='Luna';lunaE.wait=1;lunaE.say='';lunaE.sayT=0;lunaE.nextSay=3;lunaE.look=lookLuna;
   if(!lunaRig){lunaRig=makeRig('luna',lookLuna.o,lookLuna.a);lunaRig.g.rotation.order='YXZ';scene.add(lunaRig.g)}else setRig(lunaRig,'luna',lookLuna.o,lookLuna.a);
-  lunaE.rig=lunaRig;lunaE.mesh=lunaRig.g;lunaRig.g.scale.setScalar(1.2);
-  if(!lunaE.tag){setName(lunaE,'Luna');lunaE.spr=new THREE.Sprite(emojiSprite('💢'));lunaE.spr.scale.set(1.2,1.2,1);lunaE.spr.position.y=2.9;lunaE.spr.visible=false;lunaE.mesh.add(lunaE.spr)}
+  lunaE.rig=lunaRig;lunaE.mesh=lunaRig.g;lunaRig.g.scale.setScalar(1.42);
+  if(!lunaE.tag){setName(lunaE,'Luna');lunaE.spr=new THREE.Sprite(emojiSprite('💢'));lunaE.spr.scale.set(1.2,1.2,1);lunaE.spr.position.y=2.2;lunaE.spr.visible=false;lunaE.mesh.add(lunaE.spr)}
   setOutline(lunaRig,QL[qKey].ol);
   st.luna=lunaE;
   if(!animals.length)ATYPES.forEach(function(T){for(var q=0;q<AT[T].cnt;q++){var a={claim:null,type:T};a.mesh=new THREE.Mesh(animalGeo(T),mat);a.legs=addLegs(a.mesh,T);a.mesh.castShadow=qKey!=='rendah';a.legs.forEach(function(l){l.castShadow=a.mesh.castShadow});a.lp=0;a.ls=0;a.mesh.scale.setScalar(AT[T].sc);scene.add(a.mesh);animals.push(a)}});
@@ -2470,7 +2470,7 @@ function toolGeo(id){
   else if(id==='spear'){B.add(CYL,'#8a6238',[0,.35,0],[.02,1.5,.02]);B.add(CONE,'#dfe6ee',[0,1.18,0],[.04,.2,.02])}
   else if(id==='shovel'){B.add(CYL,'#7a5230',[0,0,0],[.025,.6,.025]);B.add(BOX,'#7a5230',[0,.32,0],[.1,.03,.03]);B.add(BOX,'#aab3bd',[0,-.38,0],[.17,.22,.02]);B.add(CONE,'#c9d2da',[0,-.55,0],[.085,.1,.02],[0,0,3.1416])}
   else if(id==='net'){B.add(CYL,'#7a5230',[0,0,0],[.02,.7,.02]);for(var q=0;q<10;q++){var a=q/10*6.283;B.add(SPH,'#c9d2da',[Math.cos(a)*.15,.44+Math.sin(a)*.15,0],[.02,.02,.02])}B.add(SPH,'rgba(0,0,0,0)',[0,.44,0],[.001,.001,.001]);for(q=-2;q<=2;q++){B.add(BOX,'#dcdcd0',[q*.05,.44,0],[.006,.28,.006])}}
-  else {B.add(SPH,SKIN,[0,.08,0],[.07,.08,.1])}
+  else {B.add(SPH,SKIN,[0,.08,0],[.035,.04,.06])}
   return B.build();
 }
 var toolGeoCache={};
@@ -2478,7 +2478,7 @@ function updateHandModel(){
   var id=st.eq;if(id==='rod'||id==='hammer'){return}
   if(!toolGeoCache[id])toolGeoCache[id]=toolGeo(id);
   handTool.geometry=toolGeoCache[id];
-  if(id==='hand'){handTool.position.set(.34,-.32,-.55);handTool.rotation.set(.1,0,0)}
+  if(id==='hand'){handTool.position.set(.44,-.46,-.75);handTool.rotation.set(.1,0,0)}
   else if(id==='spear'){handTool.position.set(.4,-.7,-.7);handTool.rotation.set(-.9,0,-.25)}
   else{handTool.position.set(.38,-.36,-.6);handTool.rotation.set(.2,0,-.35)}
 }
@@ -2680,7 +2680,7 @@ function syncScene(dt){
   if(breaking&&aim.obj&&!buildSel)handT+=dt*9;else handT=handT%(Math.PI)>.1?handT+dt*9:0;
   handTool.rotation.x=.2-Math.abs(Math.sin(handT))*1.1;
   /* Luna */
-  L.mesh.position.set(L.x,L.y+(L.sleep?sleepLift(L.x,L.z,.3):0),L.z);
+  L.mesh.position.set(L.x,L.y+(L.sleep?sleepLift(L.x,L.z,.4):0),L.z);
   L.mesh.rotation.y+=angDiff(L.mesh.rotation.y,L.ang)*Math.min(1,dt*9);
   L.mesh.rotation.x=sm(L.mesh.rotation.x,L.sleep?-1.5:0,dt*6);
   var lk=Math.hypot(L.x-pl.x,L.z-pl.z)<8?clamp(angDiff(L.mesh.rotation.y,Math.atan2(pl.x-L.x,pl.z-L.z)),-.9,.9):0;
@@ -2691,10 +2691,10 @@ function syncScene(dt){
     var dd=Math.hypot(pup.x-pl.x,pup.z-pl.z);
     if(dd>70){pup.mesh.visible=false;continue}
     pup.mesh.visible=true;
-    pup.mesh.position.set(pup.x,pup.y+(pup.sleep?sleepLift(pup.x,pup.z,.2):0),pup.z);
+    pup.mesh.position.set(pup.x,pup.y+(pup.sleep?sleepLift(pup.x,pup.z,.26):0),pup.z);
     pup.mesh.rotation.y+=angDiff(pup.mesh.rotation.y,pup.ang)*Math.min(1,dt*10);
     pup.mesh.rotation.x=sm(pup.mesh.rotation.x,pup.sleep?-1.5:0,dt*6);
-    pup.mesh.scale.setScalar(.58*pup.sz*(pup.born>0?.6+.4*(1-pup.born):1));
+    pup.mesh.scale.setScalar(.76*pup.sz*(pup.born>0?.6+.4*(1-pup.born):1));
     var lk2=dd<7?clamp(angDiff(pup.mesh.rotation.y,Math.atan2(pl.x-pup.x,pl.z-pup.z)),-.9,.9):0;
     animRig(pup.rig,dt,pup.moving,pup.fast,pup.working,pup.hunger<35||pup.sleep,pup.sleep?0:lk2);
     var ico=null;
