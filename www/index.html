@@ -248,7 +248,7 @@ var fog=new THREE.Fog(lin('#bfe4f8'),FOGS[dKey].f*.3,FOGS[dKey].f);scene.fog=fog
 function resize(){W=window.innerWidth;H=window.innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()}
 window.addEventListener('resize',resize);
 
-var ACC=['#2b2b35','#c7283a','#7a4bd1','#2c7be5','#e86fa0','#2fa57a','#f0b43c','#f4f4f8'];
+var ACC=['#8a6cc8','#c7283a','#7a4bd1','#2c7be5','#e86fa0','#2fa57a','#f0b43c','#f4f4f8'];
 var OUTF=[{id:'hoodie',n:'Hoodie hitam',e:'🧥'},{id:'raincoat',n:'Jas hujan',e:'☔'},{id:'coat',n:'Mantel',e:'🧣'},{id:'fantasy',n:'Petarung fantasi',e:'⚔️'},{id:'black',n:'Gaun hitam',e:'🖤'},{id:'maid',n:'Pelayan',e:'🎀'},{id:'witch',n:'Penyihir',e:'🧙'},{id:'kimono',n:'Kimono',e:'👘'},{id:'school',n:'Seragam',e:'🎒'},{id:'gown',n:'Gaun pesta',e:'👑'},{id:'pajama',n:'Piyama',e:'🌙'}];
 var JOBS=[
   {id:'none',ico:'😊',name:'Santai'},
@@ -292,12 +292,12 @@ function shade(c,k){return new THREE.Color(c).multiplyScalar(k)}
 function mesh(geo,m,cast,recv){var o=new THREE.Mesh(geo,m||mat);o.castShadow=!!cast;o.receiveShadow=!!recv;return o}
 
 /* ---------- model karakter berrig ---------- */
-var SKIN='#ffe3d2',HAIR='#231f3d',HAIR2='#3a3768';
+var SKIN='#fff1ea',HAIR='#4d2c82',HAIR2='#7a52b8';
 function headBuild(B,kind,hy){
   var isK=kind==="kid",sx;
   B.add(SPHH,SKIN,[0,hy,0],[.41,.38,.39]);
   /* kilau rambut anime + ahoge */
-  B.add(SPH,'#5b5a9c',[0,hy+.445,.19],[.3,.02,.13],[.6,0,0]);B.add(SPH,'#5b5a9c',[-.2,hy+.4,.2],[.1,.02,.08],[.6,.3,.5]);B.add(SPH,'#5b5a9c',[.2,hy+.4,.2],[.1,.02,.08],[.6,-.3,-.5]);
+  B.add(SPH,'#9c78d4',[0,hy+.445,.19],[.3,.02,.13],[.6,0,0]);B.add(SPH,'#9c78d4',[-.2,hy+.4,.2],[.1,.02,.08],[.6,.3,.5]);B.add(SPH,'#9c78d4',[.2,hy+.4,.2],[.1,.02,.08],[.6,-.3,-.5]);
   B.add(CONE,HAIR,[.04,hy+.6,.02],[.05,.24,.05],[.2,0,-.55]);B.add(CONE,HAIR,[.08,hy+.58,.02],[.04,.2,.04],[.2,0,-.9]);
   /* rambut hitam */
   B.add(SPHH,HAIR,[0,hy+.04,-.07],[.45,.46,.43]);
@@ -326,7 +326,7 @@ function headBuild(B,kind,hy){
   /* telinga serigala */
   for(sx=-1;sx<=1;sx+=2){
     var ek=isK?1.3:1.1;B.add(CONE,HAIR,[sx*.24,hy+.45,-.02],[.14*ek,.36*ek,.1*ek],[0,0,sx*-.25]);
-    B.add(CONE,isK?'#ff9db8':'#e0708a',[sx*.24,hy+.42,.03],[.085*ek,.26*ek,.05*ek],[0,0,sx*-.25]);
+    B.add(CONE,'#b99ae0',[sx*.24,hy+.42,.03],[.085*ek,.26*ek,.05*ek],[0,0,sx*-.25]);
     B.add(SPH,'#f4f0fa',[sx*.215,hy+.33,.03],[.07*ek,.05*ek,.05*ek])
   }
 }
@@ -337,20 +337,16 @@ function buildFace(kind){
   var B=new Builder(),hy=.2,isK=kind==='kid',sx;
   function surf(x,y){var q=1-(x/.41)*(x/.41)-((y-hy)/.38)*((y-hy)/.38);return .39*Math.sqrt(Math.max(.04,q))}
   function disc(col,x,y,w,h,layer,rz){var z=surf(x,y)+.004+layer*.004,th=Math.atan2(x/.1681,z/.1521);B.add(SPH,col,[x,y,z],[w,h,.006],[0,th,rz||0])}
-  var E=isK?1.18:.98, spc=isK?.165:.158, eyY=isK?hy-.075:hy-.045;
+  var E=isK?1.25:1.12, spc=isK?.165:.158, eyY=isK?hy-.075:hy-.045;
   for(sx=-1;sx<=1;sx+=2){
     var ex=sx*spc,ey=eyY;
-    disc('#4a0812',ex,ey,.118*E,.158*E,1);
-    disc(isK?'#ff3a4a':'#e8203a',ex,ey-.01*E,.104*E,.142*E,2);
-    disc(isK?'#ff9a86':'#ff7a8c',ex,ey-.085*E,.086*E,.062*E,3);
-    disc('#2a0810',ex,ey-.012*E,.052*E,.1*E,4);
-    disc('#ffffff',ex-sx*.03*E,ey+.052*E,.04*E,.04*E,6);
-    disc('#ffffff',ex+sx*.034*E,ey-.07*E,.022*E,.022*E,6);
-    disc('#ffd6e4',ex+sx*.01*E,ey-.03*E,.012*E,.012*E,6);
-    disc('#150f26',ex,ey+.148*E,.13*E,.026*E,7,isK?sx*-.18:sx*.1);
-    disc('#150f26',ex+sx*.1*E,ey+.1*E,.03,.07,7,sx*.4);
-    if(!isK){disc('#150f26',ex+sx*.13,ey+.06,.05,.016,7,sx*.55);disc('#150f26',ex+sx*.145,ey+.02,.04,.013,7,sx*.8);disc('#3a2a4a',ex,ey+.235,.1,.012,5,sx*-.12)}
-    disc('#ff7fa4',sx*.285,eyY-(isK?.1:.13),isK?.1:.08,isK?.062:.046,1);
+    disc('#3a2a5a',ex,ey,.124*E,.152*E,1);
+    disc('#8f8aa4',ex,ey-.004*E,.108*E,.136*E,2);
+    disc('#6f6a88',ex,ey+.05*E,.1*E,.05*E,3);
+    disc('#ffffff',ex-sx*.03*E,ey+.05*E,.034*E,.034*E,6);
+    disc('#ffffff',ex+sx*.032*E,ey-.05*E,.016*E,.016*E,6);
+    disc('#3a2a5a',ex,ey+.15*E,.11*E,.014*E,7,isK?sx*-.12:sx*.08);
+    disc('#f4a8c8',sx*.285,eyY-(isK?.1:.13),isK?.1:.08,isK?.062:.046,1);
     disc('#ff9fbc',sx*.285,eyY-(isK?.1:.13),isK?.06:.05,isK?.036:.026,2);
   }
   disc('#e8a89a',0,eyY-(isK?.11:.1),.018,.014,1);
@@ -360,7 +356,7 @@ function buildFace(kind){
     disc('#c4506a',-.03,hy-.268,.03,.012,3,.5);disc('#c4506a',.03,hy-.268,.03,.012,3,-.5);
     for(sx=-1;sx<=1;sx+=2){var fz=surf(sx*.05,hy-.27)+.008;B.add(CONE,'#ffffff',[sx*.05,hy-.278,fz],[.014,.036,.01],[Math.PI,0,0])}
   }else{
-    disc('#c43c5c',0,hy-.225,.052,.016,2);disc('#e8607c',0,hy-.222,.03,.008,3);
+    disc('#b87488',0,hy-.225,.04,.012,2);disc('#d48a9c',0,hy-.222,.03,.008,3);
   }
   return B.build();
 }
@@ -368,32 +364,32 @@ function buildBody(kind,o,a){
   var B=new Builder(),main=ACC[a],isK=kind==='kid',i;
   B.add(CYL,SKIN,[0,.8,0],[.075,.12,.075]);
   if(o==='fantasy'){
-    B.add(FR(.19,.2),'#141018',[0,.66,0],[1,.3,1]);
-    B.add(FR(.16,.19),'#141018',[0,.52,0],[1,.1,1]);
+    B.add(FR(.19,.2),'#a38ed6',[0,.66,0],[1,.3,1]);
+    B.add(FR(.16,.19),'#a38ed6',[0,.52,0],[1,.1,1]);
     B.add(BOX,'#6b4528',[0,.46,0],[.01,.01,.01]);
-    for(i=0;i<5;i++){B.add(BOX,'#8a1a28',[0,.5+i*.055,.19],[.11,.012,.02],[0,0,i%2?.4:-.4])}
-    B.add(BOX,'#2a2430',[-.07,.62,.185],[.015,.28,.02]);B.add(BOX,'#2a2430',[.07,.62,.185],[.015,.28,.02]);
+    for(i=0;i<5;i++){B.add(BOX,'#7a5ab8',[0,.5+i*.055,.19],[.11,.012,.02],[0,0,i%2?.4:-.4])}
+    B.add(BOX,'#8670c0',[-.07,.62,.185],[.015,.28,.02]);B.add(BOX,'#8670c0',[.07,.62,.185],[.015,.28,.02]);
     B.add(CYL,'#6b4528',[0,.45,0],[.215,.055,.215]);B.add(BOX,'#f0b43c',[0,.45,.215],[.07,.06,.02]);
-    B.add(FR(.2,.38),'#141018',[0,.31,0],[1,.3,1]);
-    B.add(FR(.2,.4),'#2a2430',[0,.25,0],[1.01,.14,1.01]);
-    B.add(BOX,'#141018',[0,.2,.3],[.2,.3,.02],[.12,0,0]);
-    B.add(CYL,'#141018',[0,.8,0],[.13,.04,.13]);
-    B.add(SPH,'#8a1a28',[0,.76,.12],[.03,.03,.03]);
+    B.add(FR(.2,.38),'#a38ed6',[0,.31,0],[1,.3,1]);
+    B.add(FR(.2,.4),'#8670c0',[0,.25,0],[1.01,.14,1.01]);
+    B.add(BOX,'#a38ed6',[0,.2,.3],[.2,.3,.02],[.12,0,0]);
+    B.add(CYL,'#a38ed6',[0,.8,0],[.13,.04,.13]);
+    B.add(SPH,'#7a5ab8',[0,.76,.12],[.03,.03,.03]);
     B.add(SPH,'#ffe0cf',[0,.74,.02],[.18,.05,.14]);
     B.add(CYL,SKIN,[0,.8,0],[.075,.12,.075]);
   }else if(o==='hoodie'){
-    var hc='#1b1920';
+    var hc='#a893dc';
     B.add(FR(.25,.36),hc,[0,.43,0],[1,.52,1]);
-    B.add(CYL,'#2b2833',[0,.18,0],[.37,.04,.37]);
-    B.add(CYL,'#2b2833',[0,.68,0],[.255,.03,.255]);
-    B.add(BOX,'#3c3948',[0,.42,.31],[.012,.5,.01]);
-    B.add(BOX,'#2b2833',[0,.33,.31],[.3,.15,.03]);
+    B.add(CYL,'#9580cc',[0,.18,0],[.37,.04,.37]);
+    B.add(CYL,'#9580cc',[0,.68,0],[.255,.03,.255]);
+    B.add(BOX,'#c4b4ea',[0,.42,.31],[.012,.5,.01]);
+    B.add(BOX,'#9580cc',[0,.33,.31],[.3,.15,.03]);
     B.add(SPH,'#e8a8b8',[0,.325,.33],[.05,.04,.02]);
     for(i=-1;i<=2;i++)B.add(SPH,'#e8a8b8',[-.075+i*.05+(i===2?-.05:0),.385,.33],[.022,.026,.02]);
     B.add(SPH,hc,[0,.82,-.17],[.3,.2,.2]);
-    B.add(SPH,'#2b2833',[0,.84,-.2],[.2,.1,.1]);
+    B.add(SPH,'#9580cc',[0,.84,-.2],[.2,.1,.1]);
     B.add(CYL,'#f1e7cf',[-.07,.64,.3],[.012,.15,.012]);B.add(CYL,'#f1e7cf',[.07,.64,.3],[.012,.15,.012]);
-    B.add(BOX,'#3c3948',[-.2,.3,.22],[.01,.3,.02],[0,.5,0]);B.add(BOX,'#3c3948',[.2,.3,.22],[.01,.3,.02],[0,-.5,0]);
+    B.add(BOX,'#c4b4ea',[-.2,.3,.22],[.01,.3,.02],[0,.5,0]);B.add(BOX,'#c4b4ea',[.2,.3,.22],[.01,.3,.02],[0,-.5,0]);
   }else if(o==='black'){
     B.add(FR(.17,.3),'#16131b',[0,.47,0],[1,.54,1]);
     B.add(CYL,main,[0,.58,0],[.2,.06,.2]);B.add(CYL,main,[0,.2,0],[.315,.04,.315]);
@@ -449,16 +445,16 @@ function buildLeg(kind,o,a,sd){
   var B=new Builder(),main=ACC[a],col=SKIN;
   if(o==='school')col='#f4f4f8';
   if(o==='pajama')col=lighten(main,.55);
-  if(o==='hoodie')col='#2b2833';
+  if(o==='hoodie')col='#9580cc';
   if(o==='raincoat'){B.add(CYL,'#f2c230',[0,-.17,0],[.072,.3,.072]);B.add(SPH,'#f2c230',[0,-.3,.04],[.095,.075,.13]);return B.build()}
   if(o==='coat'){B.add(CYL,'#2a2a30',[0,-.17,0],[.07,.3,.07]);B.add(SPH,'#4a3020',[0,-.3,.04],[.095,.075,.13]);return B.build()}
   if(o==='fantasy'){
     B.add(CYL,SKIN,[0,-.04,0],[.07,.08,.07]);
-    B.add(CYL,'#141018',[0,-.17,0],[.078,.3,.078]);B.add(CYL,'#2a2430',[0,-.03,0],[.085,.04,.085]);
-    B.add(SPH,'#141018',[0,-.3,.035],[.09,.06,.13]);B.add(BOX,'#6b4528',[0,-.17,.075],[.09,.02,.01]);
+    B.add(CYL,'#a38ed6',[0,-.17,0],[.078,.3,.078]);B.add(CYL,'#8670c0',[0,-.03,0],[.085,.04,.085]);
+    B.add(SPH,'#a38ed6',[0,-.3,.035],[.09,.06,.13]);B.add(BOX,'#6b4528',[0,-.17,.075],[.09,.02,.01]);
   }else{
     B.add(CYL,col,[0,-.14,0],[.065,.28,.065]);
-    B.add(SPH,'#1d1822',[0,-.29,.035],[.09,.06,.125]);
+    B.add(SPH,'#a38ed6',[0,-.29,.035],[.09,.06,.125]);
   }
   return B.build();
 }
@@ -469,10 +465,10 @@ function buildArm(kind,o,a,sd){
   if(o==='black'||o==='maid')sl=SKIN;
   if(o==='raincoat'||o==='coat'){var cc=o==='coat'?main:'#f2c230';B.add(CYL,cc,[0,-.15,0],[.075,.32,.075]);B.add(CYL,'#f4f1ea',[0,-.3,0],[.082,.04,.082]);B.add(SPH,SKIN,[0,-.33,0],[.06,.06,.06]);return B.build()}
   if(o==='hoodie'){
-    B.add(CYL,'#1b1920',[0,-.15,0],[.075,.32,.075]);B.add(CYL,'#2b2833',[0,-.31,0],[.085,.04,.085]);B.add(SPH,'#1b1920',[0,-.33,0],[.085,.07,.085]);
+    B.add(CYL,'#a893dc',[0,-.15,0],[.075,.32,.075]);B.add(CYL,'#9580cc',[0,-.31,0],[.085,.04,.085]);B.add(SPH,'#a893dc',[0,-.33,0],[.085,.07,.085]);
     return B.build();
   }
-  if(o==='fantasy')glove='#141018';
+  if(o==='fantasy')glove='#a38ed6';
   B.add(CYL,sl,[0,-.14,0],[.05,.28,.05]);
   if(glove){B.add(CYL,glove,[0,-.12,0],[.058,.2,.058]);B.add(SPH,glove,[0,-.3,0],[.062,.062,.062]);B.add(CYL,'#6b4528',[0,-.02,0],[.062,.03,.062])}
   else if(o==='maid'){B.add(CYL,'#ffffff',[0,-.27,0],[.06,.05,.06]);B.add(SPH,SKIN,[0,-.31,0],[.058,.058,.058])}
@@ -480,7 +476,7 @@ function buildArm(kind,o,a,sd){
   return B.build();
 }
 function buildTail(kind){
-  var B=new Builder(),c=kind==='kid'?'#4a4752':'#17131c',tip=kind==='kid'?'#f1eef8':'#e8e2f2',k=kind==='kid'?1.35:1.5;
+  var B=new Builder(),c=kind==='kid'?'#7a52b8':'#5a3a96',tip=kind==='kid'?'#f1eef8':'#e8e2f2',k=kind==='kid'?1.35:1.5;
   B.add(SPH,c,[0,0,-.08*k],[.09*k,.09*k,.1*k]);B.add(SPH,c,[0,.06*k,-.2*k],[.115*k,.115*k,.13*k]);
   B.add(SPH,c,[0,.15*k,-.33*k],[.13*k,.13*k,.15*k]);B.add(SPH,tip,[0,.26*k,-.42*k],[.1*k,.1*k,.12*k]);
   return B.build();
