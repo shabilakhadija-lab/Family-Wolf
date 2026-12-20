@@ -221,7 +221,7 @@ var canvas=document.getElementById('c'),renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true})}catch(e){document.getElementById('noGL').classList.remove('hide');return}
 var W=window.innerWidth,H=window.innerHeight;
 var QL={tinggi:{n:'Tinggi (garis tepi anime)',pr:2.25,ol:true,grass:5200,maxk:70},sedang:{n:'Sedang',pr:1.6,ol:false,grass:3000,maxk:50},rendah:{n:'Rendah',pr:1,ol:false,grass:1100,maxk:30}};
-var FOGS=[{n:'Dekat',f:70},{n:'Sedang',f:120},{n:'Jauh',f:190}];
+var FOGS=[{n:'Dekat',f:90},{n:'Sedang',f:150},{n:'Jauh',f:240}];
 var qKey='tinggi',dKey=1,creative=false,autoJump=true,soundOn=true,growMode='double';
 var meta={rb:0};try{var mm=JSON.parse(localStorage.getItem('wolfV3Meta')||'null');if(mm&&mm.rb)meta=mm}catch(e){}
 function saveMeta(){try{localStorage.setItem('wolfV3Meta',JSON.stringify(meta))}catch(e){}}
@@ -600,17 +600,17 @@ function ambUpdate(dt,night,rain){
 }
 
 /* =================== DUNIA MULUS =================== */
-var WS=160,GN=160,NV=GN+1,SEA=3.2,VCX=80,VCZ=80,VH=7.2;
+var WS=256,GN=256,NV=GN+1,SEA=3.2,VCX=128,VCZ=128,VH=7.2;
 var HG=new Float32Array(NV*NV);
 function hash(ix,iz){var s=Math.sin(ix*127.1+iz*311.7+17.3)*43758.5453;return s-Math.floor(s)}
 function vn(x,z){var ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz;fx=fx*fx*(3-2*fx);fz=fz*fz*(3-2*fz);
   var a=hash(ix,iz),b=hash(ix+1,iz),c=hash(ix,iz+1),d=hash(ix+1,iz+1);return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
 function fbm(x,z){var a=0,amp=1,f=1,s=0;for(var o=0;o<4;o++){a+=vn(x*f+o*31,z*f+o*17)*amp;s+=amp;amp*=.5;f*=2}return a/s}
 function terrainGen(x,z){
-  var n=fbm(x*.011,z*.011),n2=fbm(x*.05+50,z*.05);
+  var n=fbm(x*.0075,z*.0075),n2=fbm(x*.05+50,z*.05);
   var h=(n-.36)*40+n2*1.8+3.6;
   var dc=Math.hypot(x-VCX,z-VCZ),f=smooth(12,26,dc);
-  var ln=fbm(x*.03+200,z*.03+90);if(ln<.45)h-=(.45-ln)*46*f;
+  var ln=fbm(x*.02+200,z*.02+90);if(ln<.45)h-=(.45-ln)*46*f;
   h=lerp(VH,h,f);
   var de=Math.hypot(x-WS/2,z-WS/2)/(WS/2);h=lerp(h,-9,smooth(.72,.98,de));
   return h;
@@ -638,7 +638,7 @@ function buildTerrain(){
     pos[k]=i;pos[k+1]=HG[i+j*NV];pos[k+2]=j;
     var nx=hl-hr,ny=2,nz=hd-hu,nl=Math.hypot(nx,ny,nz);nor[k]=nx/nl;nor[k+1]=ny/nl;nor[k+2]=nz/nl;
   }
-  var idx=new Uint16Array(GN*GN*6),q=0;
+  var idx=new Uint32Array(GN*GN*6),q=0;
   for(j=0;j<GN;j++)for(i=0;i<GN;i++){var a=i+j*NV,b=a+1,c=a+NV,d=c+1;idx[q++]=a;idx[q++]=c;idx[q++]=b;idx[q++]=b;idx[q++]=c;idx[q++]=d}
   var g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));
@@ -672,7 +672,7 @@ function paintTerrain(){
 }
 var water=null,waterBase=null;
 function buildWater(){
-  var g=new THREE.PlaneGeometry(WS+80,WS+80,56,56);g.rotateX(-Math.PI/2);
+  var g=new THREE.PlaneGeometry(WS+120,WS+120,96,96);g.rotateX(-Math.PI/2);
   water=new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:lin('#37a8d8'),transparent:true,opacity:.78,shininess:90,specular:lin('#ffffff')}));
   water.position.set(WS/2,SEA,WS/2);scene.add(water);
   waterBase=g.attributes.position.array.slice?g.attributes.position.array.slice():null;
@@ -741,13 +741,13 @@ function nightNow(){return tod>=19.5||tod<5}
 /* =================== ALAM =================== */
 var dummy=new THREE.Object3D();
 var pathL=[],blos=[],trees=[],bushes=[],rocks=[],trunkM,blobM,coneM,bushM,berryM,rockM,grassM,flowerM,stemM,pathM,blossomM,grassMat;
-var MAXT=260,MAXB=90;
+var MAXT=520,MAXB=180;
 var lastGrassX=-999,lastGrassZ=-999;
 function genNature(){
   var r=mulberry(99),tries=0,i;
-  while(trees.length<MAXT&&tries<6000){
+  while(trees.length<MAXT&&tries<14000){
     tries++;
-    var x=5+r()*150,z=5+r()*150,h=hAt(x,z),dc=Math.hypot(x-VCX,z-VCZ);
+    var x=5+r()*(GN-10),z=5+r()*(GN-10),h=hAt(x,z),dc=Math.hypot(x-VCX,z-VCZ);
     if(h<SEA+1.3||dc<15||slopeAt(x,z)>.55)continue;
     var fd=fbm(x*.04+300,z*.04+300);if(fd<.42&&r()>.08)continue;
     var tooClose=false;for(i=trees.length-1;i>=0&&i>trees.length-40;i--){if(Math.hypot(trees[i].x-x,trees[i].z-z)<2.2){tooClose=true;break}}
@@ -755,9 +755,9 @@ function genNature(){
     trees.push({x:x,z:z,y:h,kind:h>11.5?1:0,s:.85+r()*.55,hp:3,alive:true,anim:1,claim:null,regrow:0,cv:r(),rot:r()*6.28});
   }
   tries=0;
-  while(bushes.length<MAXB&&tries<4000){
+  while(bushes.length<MAXB&&tries<9000){
     tries++;
-    var bx=5+r()*150,bz=5+r()*150,bh=hAt(bx,bz);
+    var bx=5+r()*(GN-10),bz=5+r()*(GN-10),bh=hAt(bx,bz);
     if(bh<SEA+1.5||Math.hypot(bx-VCX,bz-VCZ)<17||slopeAt(bx,bz)>.5||bh>12)continue;
     bushes.push({x:bx,z:bz,y:bh,has:true,claim:null,regrow:0});
   }
@@ -766,7 +766,7 @@ function genNature(){
   coneM=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,8),tm({color:0xffffff}),MAXT*3);
   bushM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),tm({color:lin('#3f9a45')}),MAXB);
   berryM=new THREE.InstancedMesh(new THREE.SphereGeometry(.11,8,6),tm({color:lin('#e0283c')}),MAXB*5);
-  rockM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),tm({color:lin('#8b8a88')}),70);
+  rockM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),tm({color:lin('#8b8a88')}),140);
   grassMat=tm({vertexColors:true,color:0xffffff});grassMat.side=THREE.DoubleSide;
   grassMat.onBeforeCompile=function(sh){
     sh.uniforms.uTime={value:0};grassMat.userData.sh=sh;
@@ -781,9 +781,9 @@ function genNature(){
   if(qKey!=='rendah'){[trunkM,blobM,coneM,bushM,rockM].forEach(function(m){m.castShadow=true;m.receiveShadow=true})}
   addOutline(trunkM,.035);addOutline(blobM,.035);addOutline(coneM,.035);addOutline(bushM,.03);addOutline(rockM,.05);
   var rk=0;tries=0;
-  while(rk<70&&tries<3000){tries++;var rx=5+r()*150,rz=5+r()*150,rh=hAt(rx,rz);if(rh<SEA+.5||Math.hypot(rx-VCX,rz-VCZ)<17)continue;
+  while(rk<140&&tries<6000){tries++;var rx=5+r()*(GN-10),rz=5+r()*(GN-10),rh=hAt(rx,rz);if(rh<SEA+.5||Math.hypot(rx-VCX,rz-VCZ)<17)continue;
     var sc=.3+r()*r()*1.4;rocks.push({x:rx,z:rz,y:rh,s:sc,alive:true,hp:3,i:rk,rx:r()*3,ry:r()*3,rz:r()*3,regrow:0,claim:null});dummy.position.set(rx,rh+sc*.25,rz);dummy.rotation.set(r()*3,r()*3,r()*3);dummy.scale.set(sc*1.2,sc*.8,sc);dummy.updateMatrix();rockM.setMatrixAt(rk++,dummy.matrix)}
-  while(rk<70){dummy.scale.set(0,0,0);dummy.updateMatrix();rockM.setMatrixAt(rk++,dummy.matrix)}
+  while(rk<140){dummy.scale.set(0,0,0);dummy.updateMatrix();rockM.setMatrixAt(rk++,dummy.matrix)}
   rockM.instanceMatrix.needsUpdate=true;
   buildPath();buildBlossoms(r);
   for(i=0;i<trees.length;i++)writeTree(i);
@@ -1536,7 +1536,7 @@ function animalGeo(t){
 }
 
 /* ---- ikan di danau ---- */
-var FISHN=26,fishes=[],fishM=null,fishTypes=[
+var FISHN=48,fishes=[],fishM=null,fishTypes=[
   {n:'Ikan kecil',f:2,w:55,c:'#7fc6e8',s:.8},{n:'Ikan mas',f:3,w:28,c:'#ff9b4a',s:1},{n:'Salmon',f:5,w:14,c:'#ff7f8e',s:1.3},{n:'Ikan emas langka',f:10,w:3,c:'#ffd23a',s:1.2}
 ];
 function pickFishType(){var r=Math.random()*100,i;for(i=0;i<fishTypes.length;i++){r-=fishTypes[i].w;if(r<=0)return i}return 0}
@@ -1710,7 +1710,7 @@ function spawnAnimal(a){
     x=8+Math.random()*(GN-16);z=8+Math.random()*(GN-16);h=hAt(x,z);dv=Math.hypot(x-VCX,z-VCZ);tries++;
     ok=h>SEA+1.3&&h<14&&dv>22;
     if(T==='cow')ok=ok&&dv<75&&h<10&&slopeAt(x,z)<.3;
-    else if(T==='sheep')ok=ok&&dv<80&&h>6&&slopeAt(x,z)<.4;
+    else if(T==='sheep')ok=ok&&dv<130&&h>6&&slopeAt(x,z)<.4;
     else if(T==='pig')ok=ok&&dv>28&&h<12;
     else if(T==='deer')ok=ok&&dv>45&&fbm(x*.04+300,z*.04+300)>.4;
   }while(!ok&&tries<250);
@@ -1718,18 +1718,19 @@ function spawnAnimal(a){
 }
 var pl={x:VCX+.5,y:8,z:VCZ+7,vy:0,yaw:0,pitch:0,on:false,swim:false,stepD:0};
 var lunaE=null,lunaRig=null;
+var CO=24;
 function starterHouse(){
   var cx,cz,t;
   function put(type,cx,cz,lv,extra){var tg=pieceTarget(type,{x:(extra&&extra.px)||cx*2+1,y:(extra&&extra.py)||0,z:(extra&&extra.pz)||cz*2+1});return tg}
-  for(cx=38;cx<=40;cx++)for(cz=38;cz<=40;cz++){t=pieceTarget('found',{x:cx*2+1,y:7,z:cz*2+1});if(t&&t.free)addPiece(t)}
-  var y0=base0(39,39)+1;
+  for(cx=(38+CO);cx<=(40+CO);cx++)for(cz=(38+CO);cz<=(40+CO);cz++){t=pieceTarget('found',{x:cx*2+1,y:7,z:cz*2+1});if(t&&t.free)addPiece(t)}
+  var y0=base0((39+CO),(39+CO))+1;
   function edge(type,o,ex,ez){var P=o===0?{x:ex*2+1,y:y0,z:ez*2+.01}:{x:ex*2+.01,y:y0,z:ez*2+1};var tg=pieceTarget(type,P);if(tg&&tg.free)addPiece(tg)}
-  for(cx=38;cx<=40;cx++){edge(cx===39?'window':'wall',0,cx,38);edge(cx===39?'door':'wall',0,cx,41)}
-  for(cz=38;cz<=40;cz++){edge(cz===39?'window':'wall',1,38,cz);edge(cz===39?'window':'wall',1,41,cz)}
-  for(cx=38;cx<=40;cx++)for(cz=38;cz<=40;cz++){t=pieceTarget('roof',{x:cx*2+1,y:y0+WH,z:cz*2+1});if(t&&t.free)addPiece(t)}
+  for(cx=(38+CO);cx<=(40+CO);cx++){edge(cx===(39+CO)?'window':'wall',0,cx,(38+CO));edge(cx===(39+CO)?'door':'wall',0,cx,(41+CO))}
+  for(cz=(38+CO);cz<=(40+CO);cz++){edge(cz===(39+CO)?'window':'wall',1,(38+CO),cz);edge(cz===(39+CO)?'window':'wall',1,(41+CO),cz)}
+  for(cx=(38+CO);cx<=(40+CO);cx++)for(cz=(38+CO);cz<=(40+CO);cz++){t=pieceTarget('roof',{x:cx*2+1,y:y0+WH,z:cz*2+1});if(t&&t.free)addPiece(t)}
   var br=buildRot;buildRot=0;
-  [['bed',38,38],['cot',39,38],['table',40,38],['lamp',40,40]].forEach(function(a){var tg=pieceTarget(a[0],{x:a[1]*2+1,y:y0,z:a[2]*2+1});if(tg&&tg.free)addPiece(tg)});
-  [['plot',44,38],['plot',44,39],['campfire',44,42],['lamp',37,42],['bench',42,41]].forEach(function(a){var tg=pieceTarget(a[0],{x:a[1]*2+1,y:hAt(a[1]*2+1,a[2]*2+1),z:a[2]*2+1});if(tg&&tg.free)addPiece(tg)});
+  [['bed',(38+CO),(38+CO)],['cot',(39+CO),(38+CO)],['table',(40+CO),(38+CO)],['lamp',(40+CO),(40+CO)]].forEach(function(a){var tg=pieceTarget(a[0],{x:a[1]*2+1,y:y0,z:a[2]*2+1});if(tg&&tg.free)addPiece(tg)});
+  [['plot',(44+CO),(38+CO)],['plot',(44+CO),(39+CO)],['campfire',(44+CO),(42+CO)],['lamp',(37+CO),(42+CO)],['bench',(42+CO),(41+CO)]].forEach(function(a){var tg=pieceTarget(a[0],{x:a[1]*2+1,y:hAt(a[1]*2+1,a[2]*2+1),z:a[2]*2+1});if(tg&&tg.free)addPiece(tg)});
   buildRot=br;
 }
 function clearPieces(){while(pieces.length)removePiece(pieces[0])}
@@ -1746,7 +1747,7 @@ function newGame(keepWorld){
   if(!lunaE.tag){setName(lunaE,'Luna');lunaE.spr=new THREE.Sprite(emojiSprite('💢'));lunaE.spr.scale.set(1.2,1.2,1);lunaE.spr.position.y=2.2;lunaE.spr.visible=false;lunaE.mesh.add(lunaE.spr)}
   setOutline(lunaRig,QL[qKey].ol);
   st.luna=lunaE;
-  if(!animals.length)ATYPES.forEach(function(T){for(var q=0;q<AT[T].cnt;q++){var a={claim:null,type:T};a.mesh=new THREE.Mesh(animalGeo(T),mat);a.legs=addLegs(a.mesh,T);a.mesh.castShadow=qKey!=='rendah';a.legs.forEach(function(l){l.castShadow=a.mesh.castShadow});a.lp=0;a.ls=0;a.mesh.scale.setScalar(AT[T].sc);scene.add(a.mesh);animals.push(a)}});
+  if(!animals.length)ATYPES.forEach(function(T){for(var q=0;q<Math.round(AT[T].cnt*1.7);q++){var a={claim:null,type:T};a.mesh=new THREE.Mesh(animalGeo(T),mat);a.legs=addLegs(a.mesh,T);a.mesh.castShadow=qKey!=='rendah';a.legs.forEach(function(l){l.castShadow=a.mesh.castShadow});a.lp=0;a.ls=0;a.mesh.scale.setScalar(AT[T].sc);scene.add(a.mesh);animals.push(a)}});
   var i;
   for(i=0;i<animals.length;i++)spawnAnimal(animals[i]);
   wx.amt=0;wx.p=0;wx.flash=0;wx.timer=60;setWeather('clear',true);fishing.st='idle';
@@ -1851,7 +1852,7 @@ function computeShore(){
   shorePts=[];var r=mulberry(5);
   for(var tries=0;tries<9000&&shorePts.length<140;tries++){
     var x=4+r()*(GN-8),z=4+r()*(GN-8),h=hAt(x,z);
-    if(h>SEA+.25&&h<SEA+.9&&(hAt(x+2,z)<SEA-.5||hAt(x-2,z)<SEA-.5||hAt(x,z+2)<SEA-.5||hAt(x,z-2)<SEA-.5)&&Math.hypot(x-VCX,z-VCZ)<90)shorePts.push({x:x,z:z});
+    if(h>SEA+.25&&h<SEA+.9&&(hAt(x+2,z)<SEA-.5||hAt(x-2,z)<SEA-.5||hAt(x,z+2)<SEA-.5||hAt(x,z-2)<SEA-.5)&&Math.hypot(x-VCX,z-VCZ)<140)shorePts.push({x:x,z:z});
   }
 }
 function findTarget(job,p){
@@ -2030,7 +2031,7 @@ function terrApply(x,z,dir,quiet){
 function terrReset(ops){
   var i,j;for(j=0;j<NV;j++)for(i=0;i<NV;i++)HG[i+j*NV]=terrainGen(i,j);
   terrOps=[];(ops||[]).forEach(function(o){terrApply(o[0],o[1],o[2],true);terrOps.push(o)});
-  if(terrain){terrRebuild(0,GN,0,GN);paintTerrain();grassDirty=true;terrSnap(80,80,200)}
+  if(terrain){terrRebuild(0,GN,0,GN);paintTerrain();grassDirty=true;terrSnap(VCX,VCZ,WS)}
 }
 function shovelTick(dt){
   if(st.eq!=='shovel'||!(breaking||placeReq)||aim.kind!=='ground'||aim.t>7.5)return;
@@ -2346,13 +2347,13 @@ function saveGame(){
   try{
     var ps=pieces.map(function(p){return{type:p.type,key:p.key,cx:p.cx,cz:p.cz,lv:p.lv,o:p.o,ex:p.ex,ez:p.ez,x:p.x,y:p.y,z:p.z,ry:p.ry,rot:p.rot,depth:p.depth,bridge:p.bridge}})
     var ks=st.kids.map(function(k){return{n:k.name,o:k.look.o,a:k.look.a,h:Math.round(k.hunger),j:k.job}});
-    localStorage.setItem('wolfV3Save',JSON.stringify({v:4,to:terrOps,clr:Object.keys(clr),q:st.q||0,stone:st.stone,tools:st.tools,eq:st.eq,day:day,tod:tod,ns:nightsSlept,food:st.food,wood:st.wood,nu:nameUsed,dk:defLook.kid,ll:lookLuna,ps:ps,ks:ks,px:pl.x,pz:pl.z,yaw:pl.yaw}));
+    localStorage.setItem('wolfV3Save',JSON.stringify({v:5,to:terrOps,clr:Object.keys(clr),q:st.q||0,stone:st.stone,tools:st.tools,eq:st.eq,day:day,tod:tod,ns:nightsSlept,food:st.food,wood:st.wood,nu:nameUsed,dk:defLook.kid,ll:lookLuna,ps:ps,ks:ks,px:pl.x,pz:pl.z,yaw:pl.yaw}));
     saveDirty=false;
   }catch(e){}
 }
 function loadGame(){
   var s=null;try{s=JSON.parse(localStorage.getItem('wolfV3Save')||'null')}catch(e){}
-  if(!s||s.v!==4)return false;
+  if(!s||s.v!==5)return false;
   try{
     clearPieces();terrReset(s.to||[]);
     for(var i=0;i<s.ps.length;i++)addPiece(s.ps[i]);
