@@ -771,8 +771,8 @@ function nightNow(){return tod>=19.5||tod<5}
 
 /* =================== ALAM =================== */
 var dummy=new THREE.Object3D();
-var pathL=[],blos=[],trees=[],bushes=[],rocks=[],trunkM,blobM,coneM,bushM,berryM,rockM,grassM,flowerM,stemM,pathM,blossomM,grassMat;
-var MAXT=820,MAXB=280;
+var NB=5,pathL=[],blos=[],trees=[],bushes=[],rocks=[],trunkM,blobM,coneM,bushM,berryM,rockM,grassM,flowerM,stemM,pathM,blossomM,grassMat;
+var MAXT=700,MAXB=280;
 var lastGrassX=-999,lastGrassZ=-999;
 function genNature(){
   var r=mulberry(99),tries=0,i;
@@ -793,8 +793,8 @@ function genNature(){
     bushes.push({x:bx,z:bz,y:bh,has:true,claim:null,regrow:0});
   }
   trunkM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.27,1,10),tm({color:lin('#7a5230')}),MAXT);
-  blobM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),tm({color:0xffffff}),MAXT*3);
-  coneM=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,12),tm({color:0xffffff}),MAXT*3);
+  blobM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),tm({color:0xffffff}),MAXT*NB);
+  coneM=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,12),tm({color:0xffffff}),MAXT*NB);
   bushM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),tm({color:lin('#3f9a45')}),MAXB);
   berryM=new THREE.InstancedMesh(new THREE.SphereGeometry(.11,8,6),tm({color:lin('#e0283c')}),MAXB*5);
   rockM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),tm({color:lin('#8b8a88')}),210);
@@ -820,7 +820,7 @@ function genNature(){
   for(i=0;i<trees.length;i++)writeTree(i);
   for(i=0;i<bushes.length;i++)writeBush(i);
   for(i=bushes.length;i<MAXB;i++){zeroInst(bushM,i);for(var q=0;q<5;q++)zeroInst(berryM,i*5+q)}
-  for(i=trees.length;i<MAXT;i++){zeroInst(trunkM,i);for(q=0;q<3;q++){zeroInst(blobM,i*3+q);zeroInst(coneM,i*3+q)}}
+  for(i=trees.length;i<MAXT;i++){zeroInst(trunkM,i);for(q=0;q<NB;q++){zeroInst(blobM,i*NB+q);zeroInst(coneM,i*NB+q)}}
   paintTrees();
   [trunkM,blobM,coneM,bushM,berryM].forEach(function(m){m.instanceMatrix.needsUpdate=true});
 }
@@ -831,25 +831,23 @@ function addOutline(m,w){
 }
 function zeroInst(m,i){dummy.position.set(0,-50,0);dummy.scale.set(0,0,0);dummy.rotation.set(0,0,0);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}
 function setInst(m,i,x,y,z,sx,sy,sz,rx,rz){dummy.position.set(x,y,z);dummy.scale.set(sx,sy,sz);dummy.rotation.set(rx||0,0,rz||0);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}
+var BLO=[[0,2.75,0,1.3],[.9,2.25,.35,.98],[-.85,2.3,-.45,1.02],[.15,2.15,-1,.9],[-.25,3.55,.2,.85]];
+var PIN=[[1.55,2.0,1.35],[2.35,1.7,1.2],[3.1,1.4,1.05],[3.8,1.15,.85],[4.45,.95,.6]];
 function writeTree(i){
-  var t=trees[i],k=t.alive?t.anim:0,s=t.s*Math.max(.001,k),x=t.x,y=t.y,z=t.z,tilt=t.alive?0:0;
-  if(!t.alive&&t.anim<=0){zeroInst(trunkM,i);for(var q=0;q<3;q++){zeroInst(blobM,i*3+q);zeroInst(coneM,i*3+q)}return}
-  var fall=t.falling?(1-t.anim)*1.3:0;
-  var ss=t.falling?t.s:s;
+  var t=trees[i],k=t.alive?t.anim:0,s=t.s*Math.max(.001,k),x=t.x,y=t.y,z=t.z,q;
+  if(!t.alive&&t.anim<=0){zeroInst(trunkM,i);for(q=0;q<NB;q++){zeroInst(blobM,i*NB+q);zeroInst(coneM,i*NB+q)}return}
+  var fall=t.falling?(1-t.anim)*1.3:0,ss=t.falling?t.s:s,sc=t.falling?t.anim:1,wv=.88+t.cv*.3;
   dummy.rotation.set(0,0,0);
   if(t.kind===0){
-    setInst(trunkM,i,x,y+.9*ss,z,ss,1.8*ss,ss,0,fall);
-    var off=[[0,2.4,0,1.25],[.6,2.0,.3,.9],[-.5,2.1,-.4,.95]];
-    for(var q=0;q<3;q++){var o=off[q],px=o[0]*ss,py=o[1]*ss,pz=o[2]*ss;
+    setInst(trunkM,i,x,y+1.15*ss,z,ss*1.05,2.3*ss,ss*1.05,0,fall);
+    for(q=0;q<NB;q++){var o=BLO[q],px=o[0]*ss,py=o[1]*ss,pz=o[2]*ss;
       if(fall){var c=Math.cos(fall),sn=Math.sin(fall),nx=px*c-py*sn,ny=px*sn+py*c;px=nx;py=ny}
-      setInst(blobM,i*3+q,x+px,y+py,z+pz,o[3]*ss*(t.falling?t.anim:1),o[3]*.85*ss*(t.falling?t.anim:1),o[3]*ss*(t.falling?t.anim:1));zeroInst(coneM,i*3+q)}
+      setInst(blobM,i*NB+q,x+px,y+py,z+pz,o[3]*ss*sc*wv,o[3]*.8*ss*sc,o[3]*ss*sc*wv);zeroInst(coneM,i*NB+q)}
   }else{
-    setInst(trunkM,i,x,y+1.1*ss,z,ss,2.2*ss,ss,0,fall);
-    var po=[[1.9,1.3,1.6],[2.9,1.0,1.4],[3.8,.7,1.2]];
-    for(q=0;q<3;q++){var p=po[q],px2=0,py2=p[0]*ss;
+    setInst(trunkM,i,x,y+1.0*ss,z,ss*.9,2.0*ss,ss*.9,0,fall);
+    for(q=0;q<NB;q++){var p=PIN[q],px2=0,py2=p[0]*ss;
       if(fall){var c2=Math.cos(fall),s2=Math.sin(fall);px2=-py2*s2;py2=py2*c2}
-      var sc=t.falling?t.anim:1;
-      setInst(coneM,i*3+q,x+px2,y+py2,z,p[1]*ss*sc,p[2]*ss*sc,p[1]*ss*sc,0,fall);zeroInst(blobM,i*3+q)}
+      setInst(coneM,i*NB+q,x+px2,y+py2,z,p[2]*ss*sc*wv,p[1]*ss*sc,p[2]*ss*sc*wv,0,fall);zeroInst(blobM,i*NB+q)}
   }
 }
 function writeBlos(b){if(!b.alive)return;dummy.position.set(b.x,b.y+b.s*.4,b.z);dummy.rotation.set(0,b.ry,0);dummy.scale.set(b.s,b.s*.75,b.s);dummy.updateMatrix();blossomM.setMatrixAt(b.i,dummy.matrix)}
@@ -875,9 +873,9 @@ function paintTrees(){
   var S=SEAS[season],c=new THREE.Color(),i,q,pine=new THREE.Color(season===3?'#e1ebf2':'#2f7a4a'),pine2=new THREE.Color(season===3?'#cfdde8':'#276a40');
   for(i=0;i<trees.length;i++){
     var t=trees[i];
-    for(q=0;q<3;q++){
-      if(t.kind===0){c.set(S.tree).lerp(new THREE.Color(S.tree2),clamp(t.cv*1.3-.1+q*.12,0,1)*(season===0?.55:1));c.convertSRGBToLinear();blobM.setColorAt(i*3+q,c)}
-      else{c.copy(pine).lerp(pine2,(q+t.cv)/3);c.convertSRGBToLinear();coneM.setColorAt(i*3+q,c)}
+    for(q=0;q<NB;q++){
+      if(t.kind===0){c.set(S.tree).lerp(new THREE.Color(S.tree2),clamp(t.cv*.8+(q===4?.55:q===0?.25:0)-.1,0,1)*(season===0?.6:1));c.multiplyScalar(q===4?1.08:(q===0?1:.86));c.convertSRGBToLinear();blobM.setColorAt(i*NB+q,c)}
+      else{c.copy(pine).lerp(pine2,(q+t.cv)/5);c.multiplyScalar(.82+q*.07);c.convertSRGBToLinear();coneM.setColorAt(i*NB+q,c)}
     }
   }
   if(blobM.instanceColor)blobM.instanceColor.needsUpdate=true;
@@ -1330,7 +1328,20 @@ function groundAt(x,z,yRef){
   for(var lv=0;lv<3;lv++){var f=pmap['found:'+cx+','+cz+','+lv];if(f&&f.y<=yRef+.65&&f.y>g)g=f.y}
   return g;
 }
+var solidGrid={};
+function rebuildSolids(){solidGrid={};var i,o,k;
+  for(i=0;i<trees.length;i++){o=trees[i];o.isT=true;k=Math.floor(o.x/6)+','+Math.floor(o.z/6);(solidGrid[k]||(solidGrid[k]=[])).push(o)}
+  for(i=0;i<rocks.length;i++){o=rocks[i];k=Math.floor(o.x/6)+','+Math.floor(o.z/6);(solidGrid[k]||(solidGrid[k]=[])).push(o)}}
+function solidHit(x,z,r){
+  var cx=Math.floor(x/6),cz=Math.floor(z/6);
+  for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var L=solidGrid[(cx+a)+','+(cz+b)];if(!L)continue;
+    for(var i=0;i<L.length;i++){var o=L[i],dx=o.x-x,dz=o.z-z,rr;
+      if(o.isT){if(!o.alive||o.falling)continue;rr=.34*o.s+r}else{if(!o.alive)continue;rr=o.s*1.0+r}
+      if(dx*dx+dz*dz<rr*rr)return true}}
+  return false;
+}
 function blockedBy(x,z,y,r,h,skipBeds){
+  if(solidHit(x,z,r))return true;
   for(var i=0;i<pieces.length;i++){
     if((skipBeds&1)&&(pieces[i].type==='cot'||pieces[i].type==='bed'))continue;
     var cs=pieces[i].cols;if(!cs.length)continue;
@@ -1862,9 +1873,18 @@ function stepTo(e,tx,tz,sp,dt){
   return stepRaw(e,tx,tz,sp,dt);
 }
 function homeSpot(){return{x:HOME.x+(Math.random()*2-1)*6,z:HOME.z+(Math.random()*2-1)*4}}
+function roamSpot(p){
+  for(var t=0;t<10;t++){
+    var near=Math.random()<.35,a=Math.random()*6.283,d=near?5+Math.random()*9:7+Math.random()*26,bx=near?pl.x:p.x,bz=near?pl.z:p.z;
+    var x=bx+Math.cos(a)*d,z=bz+Math.sin(a)*d;
+    if(x<8||z<8||x>GN-8||z>GN-8||Math.hypot(x-pl.x,z-pl.z)>95)continue;
+    var h=hAt(x,z);if(h<SEA+.6||slopeAt(x,z)>.6||blockedBy(x,z,h,.45,1.2,0))continue;
+    return{x:x,z:z}}
+  return homeSpot();
+}
 function idleWander(p,dt){
   p.rt-=dt;
-  if(p.rt<=0||Math.hypot(p.tx-p.x,p.tz-p.z)<.3||p.stuck>1){var s=homeSpot();p.tx=s.x;p.tz=s.z;p.rt=3+Math.random()*5;p.stuck=0}
+  if(p.rt<=0||Math.hypot(p.tx-p.x,p.tz-p.z)<.3||p.stuck>1){var s=roamSpot(p);p.tx=s.x;p.tz=s.z;p.rt=5+Math.random()*7;p.stuck=0}
   stepTo(p,p.tx,p.tz,1.5,dt);
 }
 function sleepSpot(p){
@@ -2171,10 +2191,7 @@ function coldFactor(k){
   else if(season===3&&o!=='coat')f=1.25;
   return f;
 }
-function treeBlocked(x,z){
-  for(var i=0;i<trees.length;i++){var t=trees[i];if(!t.alive||t.falling)continue;var dx=t.x-x,dz=t.z-z;if(dx*dx+dz*dz<(.3*t.s+.3)*(.3*t.s+.3))return true}
-  return false;
-}
+function treeBlocked(x,z){return solidHit(x,z,.3)}
 function update(dt){
   var i,k,L=lunaE;
   st.t+=dt;
@@ -2325,7 +2342,7 @@ function update(dt){
     else if(night){var ls=sleepSpot({});if(L.wait<=0){L.wait=5}L.sleep=Math.hypot(L.x-ls.x,L.z-ls.z)<.8;L.sleepMode=true;if(!L.sleep)stepTo(L,ls.x,ls.z,2,dt)}
     else{
       L.sleep=false;L.sleepMode=false;
-      if(L.wait<=0||L.stuck>1){var s=homeSpot();L.tx=s.x;L.tz=s.z;L.wait=4+Math.random()*5;L.stuck=0}
+      if(L.wait<=0||L.stuck>1||Math.hypot(L.tx-L.x,L.tz-L.z)<.4){var s=roamSpot(L);L.tx=s.x;L.tz=s.z;L.wait=6+Math.random()*8;L.stuck=0}
       stepTo(L,L.tx,L.tz,1.8,dt);
     }
   }
@@ -2786,7 +2803,7 @@ function boot(cont){
   loadEl.classList.remove('hide');audioInit();
   var steps=[
     function(){loadTxt.textContent='Membentuk daratan...';if(!built){buildTerrain();buildWater()}},
-    function(){loadTxt.textContent='Menanam pohon...';if(!built){genNature();initFish();computeShore();var bsp=new THREE.Sprite(emojiSprite('🧺'));bsp.scale.set(1.3,1.3,1);bsp.position.set(BASKET.x,hAt(BASKET.x,BASKET.z)+1.4,BASKET.z);scene.add(bsp);basketSpr=bsp;built=true}},
+    function(){loadTxt.textContent='Menanam pohon...';if(!built){genNature();rebuildSolids();initFish();computeShore();var bsp=new THREE.Sprite(emojiSprite('🧺'));bsp.scale.set(1.3,1.3,1);bsp.position.set(BASKET.x,hAt(BASKET.x,BASKET.z)+1.4,BASKET.z);scene.add(bsp);basketSpr=bsp;built=true}},
     function(){loadTxt.textContent='Menyiapkan keluarga...';newGame();if(cont)loadGame();updateGrass(pl.x,pl.z,true)},
     function(){renderSet();renderChip();renderHotbar();updateHandModel();loadEl.classList.add('hide');ready=true;started=true;paused=false;mode='play';sfx('bell')}
   ];
